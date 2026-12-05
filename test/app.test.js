@@ -1,0 +1,21 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+test('a stale filter response cannot replace the latest selection', async () => {
+  const pending = [], rendered = [];
+  const source = fs.readFileSync(path.join(__dirname, '../public/app.js'), 'utf8').replace(/init\(\)\.catch[\s\S]*$/, '');
+  const controls = Object.fromEntries(['service','from','to','error'].map(id => [id, {value:'',textContent:'',hidden:true}]));
+  const context = vm.createContext({URLSearchParams, document:{getElementById:id=>controls[id]}, fetch:()=>new Promise(resolve=>pending.push(resolve))});
+  vm.runInContext(source, context);
+  context.render = d => rendered.push(d.id);
+  const old = context.load();
+  controls.service.value = 'ledger';
+  const latest = context.load();
+  pending[1]({ok:true,json:async()=>({id:'latest'})});
+  await latest;
+  pending[0]({ok:true,json:async()=>({id:'old'})});
+  await old;
+  assert.deepEqual(rendered, ['latest']);
+});

@@ -105,13 +105,19 @@ function render(d) {
   renderChart(d.daily);
 }
 
+let loadVersion = 0;
+
 async function load() {
+  const version = ++loadVersion;
   const params = new URLSearchParams();
   for (const id of FILTER_IDS) if ($(id).value) params.set(id, $(id).value);
   try {
-    render(await getJson('/api/summary?' + params));
+    const data = await getJson('/api/summary?' + params);
+    if (version !== loadVersion) return;
+    render(data);
     showError('');
   } catch (err) {
+    if (version !== loadVersion) return;
     showError('Could not load data: ' + err.message);
   }
 }
