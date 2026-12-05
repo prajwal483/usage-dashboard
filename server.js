@@ -15,6 +15,13 @@ const TYPES = {
 };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// A real calendar date in YYYY-MM-DD form; rejects 2026-02-30 and 2026-13-01.
+function isValidDate(d) {
+  if (!DATE_RE.test(d)) return false;
+  const time = Date.parse(d);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === d;
+}
+
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(body));
@@ -29,7 +36,7 @@ function handleSummary(url, res, rows) {
     return sendJson(res, 400, { error: `Unknown service: ${service}` });
   }
   for (const d of [from, to]) {
-    if (d && (!DATE_RE.test(d) || !Number.isFinite(Date.parse(d)) || new Date(d).toISOString().slice(0, 10) !== d)) return sendJson(res, 400, { error: `Dates must be YYYY-MM-DD, got: ${d}` });
+    if (d && !isValidDate(d)) return sendJson(res, 400, { error: `Dates must be YYYY-MM-DD, got: ${d}` });
   }
   if (from && to && from > to) {
     return sendJson(res, 400, { error: '"from" must not be after "to"' });
@@ -65,7 +72,13 @@ function createServer(dataFile = DATA_FILE) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  createServer().listen(port, () => {
+  const server = createServer();
+  server.on('error', (err) => {
+    if (err.code !== 'EADDRINUSE') throw err;
+    console.error(`Port ${port} is already in use. Try: PORT=${port + 1} npm start`);
+    process.exit(1);
+  });
+  server.listen(port, () => {
     console.log(`Dashboard running at http://localhost:${port}`);
   });
 }

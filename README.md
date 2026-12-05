@@ -14,6 +14,8 @@ npm start
 npm test
 ```
 
+If port 3000 is taken, pick another: `PORT=3001 npm start` (on Windows PowerShell: `$env:PORT=3001; npm start`).
+
 ## What to look at
 
 The attention banner compares the final seven calendar days with the seven before. It flags a rise of at least 50% plus 0.5 percentage points in error rate or 100 ms in mean daily p95. A meaningful rise from zero is also flagged. Search rises from 0.84% to 2.70% errors and 331 to 1059 ms mean daily p95. Whole weeks reduce weekday/weekend effects; the thresholds are illustrative, not SLOs.
@@ -43,10 +45,10 @@ The original JSON is unchanged. Cleaning happens once on server startup.
 
 ## Tradeoffs and next change
 
-Search is omitted because eight services fit a dropdown. There is no auth, database, deployment, or live ingestion. Trend comparisons use available observations within calendar windows; incomplete coverage can affect confidence. The supplied static file is the supported input contract.
+I skipped the search box: with eight services, the service dropdown already does that job. There is no auth, database, deployment, or live ingestion. Trend comparisons use available observations within calendar windows; incomplete coverage can affect confidence. The supplied static file is the supported input contract.
 
 I would first fix upstream identifiers and data validation, then expose coverage per metric before using these flags for automatic alerts. A canonical service ID would remove the ambiguity; it would not prove which service the existing bad record belongs to.
 
 ## Where I stopped
 
-The core and date filters, trends, chart, and tests are implemented. Public hosting and repository publication are not configured: this local repository has no remote. See NOTES.md for the actual review and implementation decisions.
+The core and date filters, trends, chart, and tests are implemented. Source: https://github.com/prajwal483/usage-dashboard. Live hosting is not configured. See NOTES.md for the actual review and implementation decisions.

@@ -14,10 +14,13 @@ function showError(message) {
   $('error').hidden = !message;
 }
 
+// A proxy error page (HTML) should read as "502 Bad Gateway", not a JSON parse error.
 async function getJson(url) {
   const res = await fetch(url);
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error || res.statusText);
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+  const body = isJson ? await res.json() : null;
+  if (!res.ok) throw new Error((body && body.error) || `${res.status} ${res.statusText}`);
+  if (!body) throw new Error('the server did not return JSON');
   return body;
 }
 
@@ -79,8 +82,11 @@ function svg(tag, attrs, text) {
 function renderChart(daily) {
   const chart = $('chart');
   chart.replaceChildren();
-  if (daily.length < 2) return;
   const W = 800, H = 200, PAD = 34;
+  if (daily.length < 2) {
+    chart.append(svg('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle' }, 'Pick at least 2 days to see a trend.'));
+    return;
+  }
   const max = Math.max(...daily.map((d) => d.errorRate || 0)) || 1;
   const x = (i) => PAD + (i * (W - 2 * PAD)) / (daily.length - 1);
   const y = (v) => H - PAD - (v / max) * (H - 2 * PAD);
@@ -105,6 +111,21 @@ function render(d) {
   renderChart(d.daily);
 }
 
+// The dropdown and date limits come from the first unfiltered response. If that
+// first request fails, the next successful unfiltered one (e.g. after Reset) fills them.
+let filtersReady = false;
+
+function fillFilters(d) {
+  for (const name of d.services.map((s) => s.service).sort()) {
+    $('service').append(new Option(name, name));
+  }
+  for (const id of ['from', 'to']) {
+    $(id).min = d.range.from;
+    $(id).max = d.range.to;
+  }
+  filtersReady = true;
+}
+
 let loadVersion = 0;
 
 async function load() {
@@ -114,41 +135,40 @@ async function load() {
   try {
     const data = await getJson('/api/summary?' + params);
     if (version !== loadVersion) return;
+    if (!filtersReady && !params.toString()) fillFilters(data);
     render(data);
     showError('');
   } catch (err) {
     if (version !== loadVersion) return;
-    showError('Could not load data: ' + err.message);
+    showError(`Could not load data: ${err.message}. Press Reset to try again.`);
   }
 }
 
 async function loadIssues() {
-  const issues = await getJson('/api/issues');
-  $('issue-count').textContent = issues.length;
-  $('issue-list').replaceChildren(...issues.map((i) => {
+  try {
+    const issues = await getJson('/api/issues');
+    $('issue-count').textContent = issues.length;
+    $('issue-list').replaceChildren(...issues.map((i) => {
+      const li = document.createElement('li');
+      li.textContent = `${i.date} · ${i.service}: ${i.detail}`;
+      return li;
+    }));
+  } catch (err) {
+    $('issue-count').textContent = '?';
     const li = document.createElement('li');
-    li.textContent = `${i.date} · ${i.service}: ${i.detail}`;
-    return li;
-  }));
+    li.textContent = `Could not load data issues: ${err.message}`;
+    $('issue-list').replaceChildren(li);
+  }
 }
 
-async function init() {
-  const first = await getJson('/api/summary');
-  for (const name of first.services.map((s) => s.service).sort()) {
-    $('service').append(new Option(name, name));
-  }
-  for (const id of ['from', 'to']) {
-    $(id).min = first.range.from;
-    $(id).max = first.range.to;
-  }
-  render(first);
-
+function start() {
   for (const id of FILTER_IDS) $(id).addEventListener('change', load);
   $('reset').addEventListener('click', () => {
     for (const id of FILTER_IDS) $(id).value = '';
     load();
   });
-  await loadIssues();
+  load();
+  loadIssues();
 }
 
-init().catch((err) => showError('Could not load data: ' + err.message));
+start();
