@@ -51,6 +51,8 @@ public/index.html         page shell + CSS
 public/app.js             fetches API, renders, wires filters
 test/clean.test.js
 test/metrics.test.js
+test/server.test.js       API: filters, 400s, issues, 404
+test/page.test.js         serves the page
 package.json              "start": "node server.js", "test": "node --test"
 README.md
 ```
@@ -81,7 +83,7 @@ Returns:
   - `errorRate` — Σerrors ÷ Σrequests (never an average of daily rates).
   - `flaggedCount` — number of services flagged (see below).
 - `services[]` — one row per service: `service, requests, errors, errorRate, avgP95
-  (mean of non-null), cost, flag` — sorted flagged first, then by errorRate desc.
+  (mean of non-null), cost, flagged` — sorted flagged first, then by errorRate desc.
 - `daily[]` — per date: `date, requests, errors, errorRate, cost` (for the chart).
 - `flags[]` — `{ service, metric, before, after, ratio }`.
 
