@@ -5,47 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Service usage: morning check</title>
   <style>
-    :root { --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --muted: #677084; --line: #e1e4ea;
-            --bad: #b42318; --bad-bg: #fef3f2; --ok: #067647; --ok-bg: #ecfdf3; --accent: #2e5bff; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
-    h1 { margin: 0; font-size: 22px; }
-    h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
-    .muted { color: var(--muted); margin: 2px 0 16px; }
-    section, details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
-    .banner { border-width: 1px; }
-    .banner.bad { background: var(--bad-bg); border-color: #fecdca; color: var(--bad); }
-    .banner.ok { background: var(--ok-bg); border-color: #abefc6; color: var(--ok); }
-    .banner ul { margin: 6px 0 0; padding-left: 20px; }
-    #filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 14px; }
-    #filters label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
-    select, input, button { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-    button { cursor: pointer; }
-    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: none; border: 0; padding: 0; }
-    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-    .tile .label { display: block; font-size: 13px; color: var(--muted); }
-    .tile .value { display: block; font-size: 28px; font-weight: 650; margin-top: 4px; }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-    th:first-child, td:first-child { text-align: left; }
-    th { font-size: 13px; color: var(--muted); font-weight: 600; }
-    tr.flagged td { color: var(--bad); font-weight: 600; }
-    #chart { width: 100%; height: auto; }
-    #chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
-    #chart .axis { stroke: var(--line); }
-    #chart text { font-size: 12px; fill: var(--muted); }
-    summary { cursor: pointer; font-weight: 600; }
-    #issue-list { margin: 8px 0 0; padding-left: 20px; }
-    .error { color: var(--bad); }
-    @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+    :root { --bg:#f5f4f0; --card:#fff; --ink:#252a28; --muted:#6b726d; --line:#d9ddd5; --bad:#a3462e; --accent:#3b6554; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:14px/1.5 "Segoe UI", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+    .masthead { height:58px; padding:0 max(24px, calc((100vw - 1120px)/2)); display:flex; align-items:center; gap:13px; background:#243b31; color:#f4f5ed; }
+    .brand-mark { width:20px; height:20px; display:grid; grid-template-columns:repeat(2,1fr); gap:3px; }
+    .brand-mark i { background:#a9c3ac; } .brand-mark i:last-child { background:#e3c888; }
+    .brand { font-weight:650; letter-spacing:.01em; } .masthead .divider { color:#788e7e; margin:0 7px; } .masthead .context { color:#c2cec4; font-size:12px; }
+    main { max-width:1168px; margin:auto; padding:36px 24px 44px; }
+    .page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:25px; }
+    .eyebrow { color:var(--muted); font:11px/1.5 Consolas, monospace; letter-spacing:.11em; text-transform:uppercase; margin:0 0 6px; }
+    h1 { font-size:30px; line-height:1.2; font-weight:600; letter-spacing:-1px; margin:0; }
+    .muted { color:var(--muted); font:12px/1.5 Consolas, monospace; margin:0 0 2px; }
+    .banner { padding:15px 18px; border:1px solid var(--line); border-left:3px solid #858f85; background:#eeefe9; margin-bottom:24px; }
+    .banner.bad { border-color:#e3d4c3; border-left-color:var(--bad); background:#f6eee2; }
+    .banner.ok { border-left-color:var(--accent); background:#eaf0e8; }
+    .banner strong { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.035em; }
+    .banner ul { list-style:none; margin:5px 0 0; padding:0; color:#684a36; font:13px/1.7 Consolas, monospace; }
+    #filters { display:flex; align-items:flex-end; gap:14px; border-top:1px solid var(--line); padding:17px 0; }
+    #filters label { display:flex; flex-direction:column; gap:5px; color:var(--muted); font-size:11px; font-weight:600; }
+    #filters label:first-child { min-width:200px; margin-right:auto; }
+    select,input,button { font:13px "Segoe UI",sans-serif; height:35px; padding:6px 10px; color:var(--ink); border:1px solid #c8cec5; border-radius:3px; background:#fff; }
+    button { cursor:pointer; background:transparent; color:var(--muted); } button:hover { background:#e9ece5; color:var(--ink); }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .tiles { display:grid; grid-template-columns:1.15fr 1fr 1fr; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin:0 0 32px; padding:23px 0; }
+    .tile { padding:0 28px; border-left:1px solid var(--line); } .tile:first-child { padding-left:0; border:0; }
+    .tile .label { display:block; color:var(--muted); font-size:12px; }
+    .tile .value { display:block; font:36px/1.35 Consolas,"Courier New",monospace; letter-spacing:-1.8px; margin-top:5px; font-variant-numeric:tabular-nums; }
+    .tile small { display:block; font-size:11px; color:var(--muted); margin-top:5px; max-width:260px; }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin:0 0 13px; }
+    h2 { font-size:15px; font-weight:600; margin:0; letter-spacing:-.2px; }
+    .section-head span { font:11px Consolas,monospace; color:var(--muted); }
+    .table-scroll { overflow-x:auto; border:1px solid var(--line); background:#fff; margin-bottom:30px; }
+    table { width:100%; border-collapse:collapse; white-space:nowrap; }
+    th,td { text-align:right; padding:13px 18px; border-bottom:1px solid #e9ece5; }
+    th:first-child,td:first-child { text-align:left; }
+    th { background:#eef0e9; font-size:11px; font-weight:500; color:var(--muted); }
+    td { font:13px/1.4 Consolas,monospace; font-variant-numeric:tabular-nums; }
+    td:first-child { font-weight:600; } tr:last-child td { border-bottom:0; }
+    tr.flagged { background:#fbf4ea; } tr.flagged td:first-child { box-shadow:inset 3px 0 var(--bad); color:var(--bad); }
+    tr.flagged td:nth-child(3) { color:var(--bad); font-weight:700; }
+    tbody tr:hover { background:#f2f5ef; }
+    .chart-section { padding-bottom:22px; }
+    #chart { width:100%; height:auto; display:block; background:#fafbf7; border:1px solid var(--line); padding:14px 12px 0; }
+    #chart .line { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; }
+    #chart .axis { stroke:var(--line); stroke-dasharray:3 4; }
+    #chart text { font:11px Consolas,monospace; fill:var(--muted); }
+    details { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:14px 0; color:var(--muted); }
+    summary { cursor:pointer; font-size:12px; } #issue-count { color:var(--ink); }
+    #issue-list { font:12px/1.8 Consolas,monospace; padding-left:20px; margin:14px 0 0; }
+    .error { color:var(--bad); } footer { display:flex; justify-content:space-between; margin-top:20px; font:10px Consolas,monospace; color:var(--muted); letter-spacing:.03em; }
+    @media(min-width:1000px) { #chart { max-height:230px; } }
+    @media(max-width:640px) { .masthead { padding:0 18px; } main { padding:25px 18px; } .page-head { display:block; } .muted { margin-top:10px; } h1 { font-size:27px; } #filters { flex-wrap:wrap; gap:10px; } #filters label:first-child { flex:1 0 100%; } input { max-width:145px; } .tiles { grid-template-columns:1fr 1fr; row-gap:22px; } .tile { padding:0 15px; } .tile:last-child { grid-column:1/-1; border:0; padding:18px 0 0; border-top:1px solid var(--line); } .tile .value { font-size:30px; } .section-head span { font-size:10px; } footer { gap:12px; } }
   </style>
 </head>
 <body>
+  <header class="masthead"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand">Service operations</span><span class="divider">/</span><span class="context">Usage overview</span></header>
   <main>
     <h1>Service usage</h1>
-    <p id="range" class="muted">Loading…</p>
+    <p id="range" class="muted">Loadingâ€¦</p>
 
     <section id="attention" class="banner" aria-live="polite"></section>
 
@@ -61,21 +79,21 @@
     <p id="error" class="error" hidden></p>
 
     <section class="tiles">
-      <div class="tile"><span class="label">Recorded cost</span><span id="tile-cost" class="value">–</span><small>Known costs only; see Data issues for exclusions.</small></div>
-      <div class="tile"><span class="label">Error rate</span><span id="tile-errors" class="value">–</span></div>
-      <div class="tile"><span class="label">Services needing attention</span><span id="tile-flagged" class="value">–</span></div>
+      <div class="tile"><span class="label">Recorded cost</span><span id="tile-cost" class="value">â€“</span><small>Known costs only; see Data issues for exclusions.</small></div>
+      <div class="tile"><span class="label">Error rate</span><span id="tile-errors" class="value">â€“</span></div>
+      <div class="tile"><span class="label">Services needing attention</span><span id="tile-flagged" class="value">â€“</span></div>
     </section>
 
     <section>
-      <h2>By service (worst first)</h2>
+      <div class="section-head"><h2>Service breakdown</h2><span>Attention first · then error rate</span></div>
       <div class="table-scroll"><table>
         <thead><tr><th>Service</th><th>Requests</th><th>Error rate</th><th>Mean daily p95</th><th>Cost</th></tr></thead>
         <tbody id="services"></tbody>
       </table></div>
     </section>
 
-    <section>
-      <h2>Daily error rate</h2>
+    <section class="chart-section">
+      <div class="section-head"><h2>Daily error rate</h2><span>Errors / requests</span></div>
       <svg id="chart" viewBox="0 0 800 200" role="img" aria-label="Daily error rate"></svg>
     </section>
 
@@ -83,6 +101,7 @@
       <summary>Data issues (<span id="issue-count">0</span>)</summary>
       <ul id="issue-list"></ul>
     </details>
+    <footer><span>Source: service-usage.json</span><span>Daily observations · USD</span></footer>
   </main>
   <script src="app.js"></script>
 </body>
